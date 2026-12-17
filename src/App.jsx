@@ -1,7 +1,70 @@
 import { useEffect, useState, useCallback } from "react";
-import ItemList from "./components/ItemList.jsx";
-import ItemDetail from "./components/ItemDetail.jsx";
-import AddItemForm from "./components/AddItemForm.jsx";
+
+function ItemList({ items, onSelect }) {
+  if (!items.length) return <p>No items yet.</p>;
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item.id ?? item.name}>
+          <button type="button" onClick={() => onSelect(item)}>
+            {item.name}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ItemDetail({ item, onBack }) {
+  const { id, name, ...rest } = item;
+  return (
+    <section aria-label="Item details">
+      <button type="button" onClick={onBack}>Back</button>
+      <h2>{name}</h2>
+      <dl>
+        {Object.entries(rest).map(([key, value]) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd>{String(value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function AddItemForm({ onAdd }) {
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError("Name is required");
+      return;
+    }
+    setError("");
+    try {
+      await onAdd(name.trim());
+      setName("");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <label htmlFor="item-name">Name</label>
+      <input
+        id="item-name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+      />
+      <button type="submit">Add</button>
+      {error && <p role="alert">{error}</p>}
+    </form>
+  );
+}
 
 export default function App() {
   const [items, setItems] = useState([]);
@@ -30,7 +93,6 @@ export default function App() {
 
   async function addItem(name) {
     const res = await fetch("/api/items", {
-
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name }),
@@ -48,7 +110,7 @@ export default function App() {
   }
 
   return (
-      <main>
+    <main>
       <h1>Items</h1>
       <AddItemForm onAdd={addItem} />
       {loading && <p role="status">Loading...</p>}
