@@ -48,14 +48,12 @@ export default function App() {
   }
 
   return (
-    <main>
+      <main>
       <h1>Items</h1>
       <AddItemForm onAdd={addItem} />
       {loading && <p role="status">Loading...</p>}
       {error && <p role="alert">Error: {error}</p>}
       {!loading && !error && <ItemList items={items} onSelect={setSelected} />}
     </main>
-        </main>
   );
 }
-
