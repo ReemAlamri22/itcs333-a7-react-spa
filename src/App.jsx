@@ -21,14 +21,9 @@ function ItemDetail({ item, onBack }) {
     <section aria-label="Item details">
       <button type="button" onClick={onBack}>Back</button>
       <h2>{name}</h2>
-      <dl>
-        {Object.entries(rest).map(([key, value]) => (
-          <div key={key}>
-            <dt>{key}</dt>
-            <dd>{String(value)}</dd>
-          </div>
-        ))}
-      </dl>
+      {Object.entries(rest).map(([key, value]) => (
+        <p key={key}>{key}: {String(value)}</p>
+      ))}
     </section>
   );
 }
@@ -98,7 +93,12 @@ export default function App() {
       body: JSON.stringify({ name }),
     });
     if (!res.ok) throw new Error("Failed to add item");
-    await loadItems();
+    let created = null;
+    try {
+      created = await res.json();
+    } catch {}
+    const item = created && created.name ? created : { id: Date.now(), name };
+    setItems((prev) => [...prev, item]);
   }
 
   if (selected) {
