@@ -55,4 +55,7 @@ export default function App() {
       {error && <p role="alert">Error: {error}</p>}
       {!loading && !error && <ItemList items={items} onSelect={setSelected} />}
     </main>
-    }
+        </main>
+  );
+}
+
